@@ -3,8 +3,9 @@ spring:
     name: acai-no-caixa
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/acai_no_caixa?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&serverTimezone=UTC}
-    username: ${DB_USER:root}
-    password: ${DB_PASSWORD:root}
+    # Mesmas credenciais criadas pelo compose.yaml e pelo backend/docker-compose.yml.
+    username: ${DB_USER:acai}
+    password: ${DB_PASSWORD:acai}
   jpa:
     open-in-view: false
     hibernate:
