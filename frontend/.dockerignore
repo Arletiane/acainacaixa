@@ -1,0 +1,4 @@
+# Instalados e gerados dentro da imagem; a cópia local (de outro sistema
+# operacional) quebraria ou deixaria lento o build.
+node_modules
+dist
