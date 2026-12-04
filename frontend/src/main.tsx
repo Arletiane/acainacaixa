@@ -6,6 +6,7 @@ import { Balcao } from './paginas/Balcao';
 import { Catalogo } from './paginas/Catalogo';
 import { Fechamento } from './paginas/Fechamento';
 import './styles.css';
+import './prototipo.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

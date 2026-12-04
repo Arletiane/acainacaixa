@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { api, ErroApi, query } from '../api/cliente';
 import type {
   Cardapio,
-  CardapioAdicional,
   CardapioCombinacao,
   FormaPagamento,
   ItemPedido,
@@ -12,6 +11,7 @@ import type {
 import { Alerta } from '../components/Alerta';
 import { Carregando } from '../components/Carregando';
 import { ConfirmacaoDialogo } from '../components/ConfirmacaoDialogo';
+import { Icone } from '../components/Icone';
 import {
   formatarDataHora,
   formatarHora,
@@ -22,15 +22,43 @@ import {
 import { descreverItem } from '../utils/descricaoItem';
 
 const FORMAS: FormaPagamento[] = ['DINHEIRO', 'PIX', 'CARTAO'];
+const FILTROS = ['Todos', 'Bases', 'Frutas', 'Caldas', 'Acompanhamentos'] as const;
+type FiltroProduto = (typeof FILTROS)[number];
+
+const IMAGENS_BASES: Record<string, string> = {
+  acai: '/imagens/acai.webp',
+  cupuacu: '/imagens/cupuacu.webp',
+};
+
+const IMAGENS_ADICIONAIS: Record<string, string> = {
+  banana: '/imagens/banana.webp',
+  morango: '/imagens/morango.webp',
+  granola: '/imagens/granola.webp',
+  'leite condensado': '/imagens/leite-condensado.webp',
+};
+
+const EMOJIS_ADICIONAIS: Record<string, string> = {
+  kiwi: '🥝',
+  'calda de chocolate': '🍫',
+  mel: '🍯',
+  pacoca: '🥜',
+  'leite em po': '🥛',
+};
 
 function mensagemDe(e: unknown): string {
   return e instanceof Error ? e.message : 'Erro inesperado.';
+}
+
+function normalizarBusca(valor: string): string {
+  return valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 export function Balcao() {
   // ----- Catálogo do balcão -----
   const [cardapio, setCardapio] = useState<Cardapio | null>(null);
   const [erroCardapio, setErroCardapio] = useState<string | null>(null);
+  const [busca, setBusca] = useState('');
+  const [filtro, setFiltro] = useState<FiltroProduto>('Todos');
 
   // ----- Montagem do item -----
   const [baseNome, setBaseNome] = useState('');
@@ -64,6 +92,26 @@ export function Balcao() {
   );
   const combinacaoSelecionada = combinacoesDaBase.find((c) => c.volumeMl === volumeMl) ?? null;
   const adicionaisKey = [...adicionaisSel].sort((a, b) => a - b).join(',');
+  const termoBusca = normalizarBusca(busca.trim());
+  const basesVisiveis = cardapio?.bases.filter((base) =>
+    filtro !== 'Frutas' && filtro !== 'Caldas' && filtro !== 'Acompanhamentos'
+    && normalizarBusca(base).includes(termoBusca)) ?? [];
+  const categoriasAdicionais = [
+    { filtro: 'Frutas' as const, categoria: 'FRUTA' as const, itens: cardapio?.fruta ?? [] },
+    { filtro: 'Caldas' as const, categoria: 'CALDA' as const, itens: cardapio?.calda ?? [] },
+    { filtro: 'Acompanhamentos' as const, categoria: 'ACOMPANHAMENTO' as const, itens: cardapio?.acompanhamento ?? [] },
+  ].filter((grupo) => filtro === 'Todos' || filtro === grupo.filtro)
+    .map((grupo) => ({
+      ...grupo,
+      itens: grupo.itens.filter((adicional) => normalizarBusca(adicional.nome).includes(termoBusca)),
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
+  const adicionaisSelecionados = [
+    ...(cardapio?.fruta ?? []),
+    ...(cardapio?.calda ?? []),
+    ...(cardapio?.acompanhamento ?? []),
+  ].filter((adicional) => adicionaisSel.includes(adicional.id));
+  const possuiResultados = basesVisiveis.length > 0 || categoriasAdicionais.length > 0;
 
   // Carrega cardápio, pedidos abertos e pagos ao abrir a tela.
   useEffect(() => {
@@ -93,6 +141,7 @@ export function Balcao() {
   useEffect(() => {
     if (!combinacaoSelecionada || !quantidadeValida) {
       setSimulacao(null);
+      setCarregandoSimulacao(false);
       return;
     }
     let ativo = true;
@@ -136,6 +185,11 @@ export function Balcao() {
 
   function alternarAdicional(id: number) {
     setAdicionaisSel((atual) => (atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]));
+  }
+
+  function ajustarQuantidadeMontagem(delta: number) {
+    const atual = Number(quantidadeTexto);
+    setQuantidadeTexto(String(Math.max(1, (Number.isFinite(atual) ? atual : 1) + delta)));
   }
 
   function limparMontagem() {
@@ -290,173 +344,360 @@ export function Balcao() {
   const podePagar = !!pedido && itens.length > 0 && !!forma && !processandoPedido;
 
   return (
-    <section>
+    <section className="pagina-balcao">
       <h1>Balcão</h1>
       {pagoAgora && (
         <div className="confirmacao" role="status">
-          <h2>Pagamento registrado</h2>
-          <p>
-            Pedido nº <strong>{pagoAgora.id}</strong> pago em <strong>{NOME_FORMA_PAGAMENTO[pagoAgora.formaPagamento ?? '']}</strong>
-            {' '}às {pagoAgora.pagoEm ? formatarHora(pagoAgora.pagoEm) : '—'} ({pagoAgora.pagoEm ? formatarDataHora(pagoAgora.pagoEm) : ''}).
-          </p>
-          <p className="confirmacao__total">Total: {formatarMoeda(pagoAgora.valorTotal)}</p>
-          <button type="button" className="botao botao--primario" onClick={novoPedido}>Iniciar novo pedido</button>
+          <span className="confirmacao__icone"><Icone nome="confirmar" /></span>
+          <div className="confirmacao__texto">
+            <h2>Pagamento registrado</h2>
+            <p>
+              Pedido nº <strong>{pagoAgora.id}</strong> pago em <strong>{NOME_FORMA_PAGAMENTO[pagoAgora.formaPagamento ?? '']}</strong>
+              {' '}às {pagoAgora.pagoEm ? formatarHora(pagoAgora.pagoEm) : '—'} ({pagoAgora.pagoEm ? formatarDataHora(pagoAgora.pagoEm) : ''}).
+            </p>
+            <p className="confirmacao__total">Total: {formatarMoeda(pagoAgora.valorTotal)}</p>
+            <button type="button" className="botao botao--primario" onClick={novoPedido}>Iniciar novo pedido</button>
+          </div>
         </div>
       )}
 
       <div className="balcao">
-        {/* ---------- Montar item ---------- */}
-        <div className="painel">
-          <h2>Montar item</h2>
+        <div className="vitrine">
+          <div className="destaque">
+            <div className="destaque__texto">
+              <p className="destaque__titulo">Monte do<span>seu jeito!</span></p>
+              <p className="destaque__subtitulo">Escolha a base, o tamanho e os adicionais.</p>
+            </div>
+            <img className="destaque__foto" src="/imagens/hero.webp" alt="" />
+          </div>
+
           {erroItem && <Alerta tipo="erro">{erroItem}</Alerta>}
 
-          <div className="campo">
-            <label htmlFor="base">Base</label>
-            <select id="base" value={baseNome} onChange={(e) => escolherBase(e.target.value)}>
-              {cardapio.bases.map((b) => <option key={b} value={b}>{b}</option>)}
-            </select>
-          </div>
-
-          <fieldset className="grupo-opcoes">
-            <legend>Tamanho</legend>
-            <div className="opcoes">
-              {volumesDaBase.map((v) => (
-                <label key={v} className={`opcao${volumeMl === v ? ' opcao--ativa' : ''}`}>
-                  <input type="radio" name="tamanho" value={v} checked={volumeMl === v} onChange={() => setVolumeMl(v)} />
-                  {v} ml · {formatarMoeda(combinacoesDaBase.find((c) => c.volumeMl === v)?.preco)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="campo">
-            <label htmlFor="quantidade">Quantidade</label>
-            <input
-              id="quantidade"
-              type="number"
-              min={1}
-              step={1}
-              value={quantidadeTexto}
-              onChange={(e) => setQuantidadeTexto(e.target.value)}
-              aria-invalid={!quantidadeValida}
-              aria-describedby={!quantidadeValida ? 'quantidade-erro' : undefined}
-            />
-            {!quantidadeValida && <small id="quantidade-erro" className="campo__erro">Informe um número inteiro maior ou igual a 1.</small>}
-          </div>
-
-          {(['FRUTA', 'CALDA', 'ACOMPANHAMENTO'] as const).map((cat) => {
-            const lista: CardapioAdicional[] = cardapio[cat === 'FRUTA' ? 'fruta' : cat === 'CALDA' ? 'calda' : 'acompanhamento'];
-            if (lista.length === 0) return null;
-            return (
-              <fieldset key={cat} className="grupo-opcoes">
-                <legend>{NOME_CATEGORIA[cat]}</legend>
-                <div className="opcoes">
-                  {lista.map((a) => (
-                    <label key={a.id} className={`opcao${adicionaisSel.includes(a.id) ? ' opcao--ativa' : ''}`}>
-                      <input type="checkbox" checked={adicionaisSel.includes(a.id)} onChange={() => alternarAdicional(a.id)} />
-                      {a.nome} · {formatarMoeda(a.preco)}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            );
-          })}
-
-          <div className="simulacao" aria-live="polite">
-            {carregandoSimulacao && <p>Calculando...</p>}
-            {!carregandoSimulacao && simulacao && (
-              <>
-                <p>Valor unitário: <strong>{formatarMoeda(simulacao.valorUnitario)}</strong></p>
-                <p>Subtotal ({simulacao.quantidade}×): <strong>{formatarMoeda(simulacao.subtotal)}</strong></p>
-              </>
-            )}
-            {!carregandoSimulacao && !simulacao && <p className="texto-apoio">Escolha base, tamanho e quantidade para ver o preço.</p>}
-          </div>
-
-          <button type="button" className="botao botao--primario botao--grande" disabled={!podeIncluir} onClick={incluirItem}>
-            {processandoPedido ? 'Incluindo...' : 'Incluir no pedido'}
-          </button>
-        </div>
-
-        {/* ---------- Pedido atual ---------- */}
-        <div className="painel">
-          <h2>Pedido {pedido ? `nº ${pedido.id}` : '(novo)'}</h2>
-          {erroPedido && <Alerta tipo="erro">{erroPedido}</Alerta>}
-
-          {itens.length === 0 ? (
-            <p className="conteudo__vazio">Nenhum item. Monte o primeiro item ao lado.</p>
-          ) : (
-            <ul className="lista-itens">
-              {itens.map((item) => (
-                <li key={item.id} className="item">
-                  <div className="item__descricao">
-                    <strong>{descreverItem({ base: item.base, volumeMl: item.volumeMl, adicionais: item.adicionais })}</strong>
-                    <small>{formatarMoeda(item.valorUnitarioAplicado)} cada</small>
-                  </div>
-                  <div className="item__controles">
-                    <label className="sr-only" htmlFor={`qtd-${item.id}`}>Quantidade de {item.descricao}</label>
-                    <input
-                      id={`qtd-${item.id}`}
-                      type="number"
-                      min={1}
-                      step={1}
-                      className="input-quantidade"
-                      defaultValue={item.quantidade}
-                      key={`${item.id}-${item.quantidade}`}
-                      disabled={processandoPedido}
-                      onBlur={(e) => {
-                        const v = Number(e.target.value);
-                        if (v !== item.quantidade) void alterarQuantidade(item, v);
-                      }}
-                    />
-                    <span className="item__subtotal">{formatarMoeda(item.subtotal)}</span>
-                    <button type="button" className="botao botao--perigo botao--pequeno" disabled={processandoPedido} onClick={() => removerItem(item)}>
-                      Remover
-                    </button>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="total">
-            <span>Total do pedido</span>
-            <strong>{formatarMoeda(pedido?.valorTotal ?? 0)}</strong>
-          </div>
-
-          <fieldset className="grupo-opcoes">
-            <legend>Forma de pagamento</legend>
-            <div className="opcoes opcoes--pagamento">
-              {FORMAS.map((f) => (
+          <div className="filtros">
+            <label className="busca">
+              <Icone nome="buscar" />
+              <span className="sr-only">Buscar produto</span>
+              <input
+                type="search"
+                aria-label="Buscar produto"
+                placeholder="Buscar produto..."
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </label>
+            <div className="chips" role="group" aria-label="Mostrar">
+              {FILTROS.map((opcao) => (
                 <button
-                  key={f}
+                  key={opcao}
                   type="button"
-                  aria-pressed={forma === f}
-                  className={`botao ${forma === f ? 'botao--primario' : 'botao--secundario'}`}
-                  disabled={!pedido || itens.length === 0 || processandoPedido}
-                  onClick={() => setForma(f)}
+                  className={`chip${filtro === opcao ? ' chip--ativo' : ''}`}
+                  aria-pressed={filtro === opcao}
+                  onClick={() => setFiltro(opcao)}
                 >
-                  {NOME_FORMA_PAGAMENTO[f]}
+                  {opcao}
                 </button>
               ))}
             </div>
-          </fieldset>
+          </div>
 
-          <button
-            type="button"
-            className="botao botao--primario botao--grande"
-            disabled={!podePagar}
-            onClick={() => setConfirmandoPagamento(true)}
-          >
-            Confirmar pagamento
-          </button>
-          <p className="texto-apoio">Confirme só depois de receber o valor do cliente.</p>
+          {(filtro === 'Todos' || filtro === 'Bases') && basesVisiveis.length > 0 && (
+            <fieldset className="secao">
+              <legend className="secao__titulo">Escolha sua base</legend>
+              <div className="grade-produtos grade-produtos--bases">
+                {basesVisiveis.map((base) => {
+                  const precos = cardapio.combinacoes.filter((combinacao) => combinacao.base === base);
+                  const menorPreco = precos.reduce<string | null>((menor, combinacao) =>
+                    menor === null || Number(combinacao.preco) < Number(menor) ? combinacao.preco : menor, null);
+                  const imagem = IMAGENS_BASES[normalizarBusca(base)];
+                  const selecionada = baseNome === base;
+                  return (
+                    <label key={base} className={`produto${selecionada ? ' produto--ativo' : ''}${!menorPreco ? ' produto--indisponivel' : ''}`}>
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        name="base"
+                        value={base}
+                        checked={selecionada}
+                        disabled={!menorPreco}
+                        onChange={() => escolherBase(base)}
+                      />
+                      {imagem ? (
+                        <img className="produto__foto" src={imagem} alt="" />
+                      ) : (
+                        <span className="produto__foto foto--icone" aria-hidden="true">🍧</span>
+                      )}
+                      <span className="produto__info">
+                        <span className="produto__nome">{base}</span>
+                        <span className="produto__preco">
+                          {menorPreco ? `A partir de ${formatarMoeda(menorPreco)}` : 'Sem preço ativo'}
+                        </span>
+                      </span>
+                      <span className="produto__acao" aria-hidden="true">
+                        <Icone nome={selecionada ? 'confirmar' : 'mais'} />
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {(filtro === 'Todos' || filtro === 'Bases') && basesVisiveis.includes(baseNome) && volumesDaBase.length > 0 && (
+            <fieldset className="secao">
+              <legend className="secao__titulo">Escolha o tamanho ({baseNome})</legend>
+              <div className="tamanhos">
+                {volumesDaBase.map((volume) => {
+                  const combinacao = combinacoesDaBase.find((item) => item.volumeMl === volume);
+                  return (
+                    <label key={volume} className={`tamanho${volumeMl === volume ? ' tamanho--ativo' : ''}`}>
+                      <input
+                        className="sr-only"
+                        type="radio"
+                        name="tamanho"
+                        value={volume}
+                        checked={volumeMl === volume}
+                        onChange={() => setVolumeMl(volume)}
+                      />
+                      <strong>{volume} ml</strong>
+                      <span>{formatarMoeda(combinacao?.preco)}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+          )}
+
+          {categoriasAdicionais.length > 0 && (
+            <section className="secao" aria-labelledby="titulo-adicionais">
+              <h2 id="titulo-adicionais" className="secao__titulo">Adicionais</h2>
+              {categoriasAdicionais.map((grupo) => (
+                <fieldset key={grupo.categoria} className="secao__grupo">
+                  <legend className="secao__subtitulo">{NOME_CATEGORIA[grupo.categoria]}</legend>
+                  <div className="grade-produtos grade-produtos--adicionais">
+                    {grupo.itens.map((adicional) => {
+                      const nomeNormalizado = normalizarBusca(adicional.nome);
+                      const imagem = IMAGENS_ADICIONAIS[nomeNormalizado];
+                      return (
+                        <label
+                          key={adicional.id}
+                          className={`produto produto--adicional${adicionaisSel.includes(adicional.id) ? ' produto--ativo' : ''}`}
+                        >
+                          <input
+                            className="sr-only"
+                            type="checkbox"
+                            checked={adicionaisSel.includes(adicional.id)}
+                            onChange={() => alternarAdicional(adicional.id)}
+                          />
+                          {imagem ? (
+                            <img className="produto__foto" src={imagem} alt="" />
+                          ) : (
+                            <span className="produto__foto foto--icone" aria-hidden="true">
+                              {EMOJIS_ADICIONAIS[nomeNormalizado] ?? '🍓'}
+                            </span>
+                          )}
+                          <span className="produto__info">
+                            <span className="produto__nome">{adicional.nome}</span>
+                            <span className="produto__preco">{formatarMoeda(adicional.preco)}</span>
+                          </span>
+                          <span className="produto__acao" aria-hidden="true">
+                            <Icone nome={adicionaisSel.includes(adicional.id) ? 'confirmar' : 'mais'} />
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
+            </section>
+          )}
+
+          {!possuiResultados && (
+            <p className="conteudo__vazio">Nenhum produto encontrado para “{busca}”.</p>
+          )}
         </div>
+
+        <aside className="pedido" aria-label="Pedido atual">
+          <h2 className="pedido__titulo">
+            <Icone nome="carrinho" />
+            Pedido atual
+            {pedido && <span className="pedido__numero">nº {pedido.id}</span>}
+          </h2>
+          {erroPedido && <Alerta tipo="erro">{erroPedido}</Alerta>}
+
+          <div className="montagem">
+            <p className="montagem__rotulo">Montando o item</p>
+            <p className="montagem__descricao">
+              <strong>{baseNome || 'Escolha a base'}</strong>
+              {' · '}
+              {volumeMl ? `${volumeMl} ml` : <span className="montagem__falta">escolha o tamanho</span>}
+            </p>
+            <p className="montagem__adicionais">
+              {adicionaisSelecionados.length
+                ? adicionaisSelecionados.map((adicional) => adicional.nome).join(', ')
+                : 'Sem adicionais'}
+            </p>
+            <div className="montagem__linha">
+              <div className="contador">
+                <button
+                  type="button"
+                  className="contador__botao"
+                  aria-label="Diminuir quantidade"
+                  disabled={Number(quantidadeTexto) <= 1}
+                  onClick={() => ajustarQuantidadeMontagem(-1)}
+                >
+                  <Icone nome="menos" />
+                </button>
+                <label className="sr-only" htmlFor="quantidade-montagem">Quantidade</label>
+                <input
+                  id="quantidade-montagem"
+                  className="contador__valor"
+                  type="number"
+                  min={1}
+                  step={1}
+                  value={quantidadeTexto}
+                  aria-invalid={!quantidadeValida}
+                  aria-describedby={!quantidadeValida ? 'quantidade-erro' : undefined}
+                  onChange={(e) => setQuantidadeTexto(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="contador__botao contador__botao--mais"
+                  aria-label="Aumentar quantidade"
+                  onClick={() => ajustarQuantidadeMontagem(1)}
+                >
+                  <Icone nome="mais" />
+                </button>
+              </div>
+              <div className="montagem__valores" aria-live="polite">
+                {carregandoSimulacao ? (
+                  <small>Calculando...</small>
+                ) : simulacao ? (
+                  <>
+                    <small>Subtotal ({simulacao.quantidade}×)</small>
+                    <strong>{formatarMoeda(simulacao.subtotal)}</strong>
+                  </>
+                ) : (
+                  <small>Escolha o tamanho para ver o preço.</small>
+                )}
+              </div>
+            </div>
+            {!quantidadeValida && (
+              <small id="quantidade-erro" className="campo__erro">Informe um número inteiro maior ou igual a 1.</small>
+            )}
+            <button
+              type="button"
+              className="botao botao--primario botao--largo"
+              disabled={!podeIncluir}
+              onClick={incluirItem}
+            >
+              <Icone nome="mais" />
+              {processandoPedido ? 'Incluindo...' : 'Incluir no pedido'}
+            </button>
+          </div>
+
+          {itens.length === 0 ? (
+            <p className="pedido__vazio">Nenhum item ainda. Monte o item na vitrine e inclua no pedido.</p>
+          ) : (
+            <ul className="pedido__itens">
+              {itens.map((item) => {
+                const imagem = IMAGENS_BASES[normalizarBusca(item.base)];
+                return (
+                  <li key={item.id} className="pedido-item">
+                    {imagem ? (
+                      <img className="pedido-item__foto" src={imagem} alt="" />
+                    ) : (
+                      <span className="pedido-item__foto foto--icone" aria-hidden="true">🍧</span>
+                    )}
+                    <div>
+                      <p className="pedido-item__nome">
+                        {item.base} · {item.volumeMl} ml
+                      </p>
+                      <p className="pedido-item__adicionais">
+                        {item.adicionais.length ? item.adicionais.map((a) => a.nome).join(', ') : 'Sem adicionais'}
+                      </p>
+                      <div className="pedido-item__linha">
+                        <div className="contador contador--compacto" aria-label={`Quantidade: ${item.quantidade}`}>
+                          <button
+                            type="button"
+                            className="contador__botao"
+                            aria-label={`Diminuir quantidade de ${item.descricao}`}
+                            disabled={processandoPedido || item.quantidade <= 1}
+                            onClick={() => void alterarQuantidade(item, item.quantidade - 1)}
+                          >
+                            <Icone nome="menos" />
+                          </button>
+                          <span className="contador__numero">{item.quantidade}</span>
+                          <button
+                            type="button"
+                            className="contador__botao contador__botao--mais"
+                            aria-label={`Aumentar quantidade de ${item.descricao}`}
+                            disabled={processandoPedido}
+                            onClick={() => void alterarQuantidade(item, item.quantidade + 1)}
+                          >
+                            <Icone nome="mais" />
+                          </button>
+                        </div>
+                        <strong className="pedido-item__subtotal">{formatarMoeda(item.subtotal)}</strong>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="botao-icone"
+                      aria-label={`Remover ${item.descricao} do pedido`}
+                      disabled={processandoPedido}
+                      onClick={() => void removerItem(item)}
+                    >
+                      <Icone nome="remover" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+
+          <div className="pedido__rodape">
+            <div className="total">
+              <span>Total</span>
+              <strong>{formatarMoeda(pedido?.valorTotal ?? 0)}</strong>
+            </div>
+
+            <fieldset className="pagamento">
+              <legend className="pagamento__titulo">Forma de pagamento</legend>
+              <div className="pagamento__opcoes">
+                {FORMAS.map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={forma === f}
+                    className={`pagamento__opcao${forma === f ? ' pagamento__opcao--ativa' : ''}`}
+                    disabled={!pedido || itens.length === 0 || processandoPedido}
+                    onClick={() => setForma(f)}
+                  >
+                    <Icone nome={f === 'DINHEIRO' ? 'dinheiro' : f === 'PIX' ? 'pix' : 'cartao'} />
+                    {NOME_FORMA_PAGAMENTO[f]}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <button
+              type="button"
+              className="botao botao--finalizar"
+              disabled={!podePagar}
+              onClick={() => setConfirmandoPagamento(true)}
+            >
+              <Icone nome="inicio" />
+              <span>{processandoPedido ? 'Processando...' : 'Finalizar pedido'}</span>
+              <Icone nome="seta" />
+            </button>
+            <p className="pedido__nota">Confirme o recebimento para concluir.</p>
+          </div>
+        </aside>
       </div>
 
-      <div className="balcao balcao--apoio">
+      <div className="apoio">
         <div className="painel">
-          <h2>Pedidos abertos</h2>
+          <h2><Icone nome="relogio" /> Pedidos abertos</h2>
           {abertos.length === 0 && <p className="conteudo__vazio">Nenhum pedido aberto.</p>}
           <ul className="lista-simples">
             {abertos.map((p) => (
@@ -472,7 +713,7 @@ export function Balcao() {
         </div>
 
         <div className="painel">
-          <h2>Pedidos pagos recentes</h2>
+          <h2><Icone nome="confirmar" /> Pedidos pagos recentes</h2>
           {pagos.length === 0 && <p className="conteudo__vazio">Nenhum pedido pago ainda.</p>}
           <ul className="lista-simples">
             {pagos.map((p) => (
