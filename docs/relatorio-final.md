@@ -46,5 +46,4 @@ Registradas, com a seção da proposta correspondente, em [`docs/ajustes-na-prop
 
 - **Validação Cloudflare**: depende de esclarecimento do professor (ver seção 3 da proposta); não implementada, e isso não bloqueia o restante do escopo, pois o Tema A dispensa autenticação.
 - **Login Google e perfis (ADMIN/ATENDENTE)**: extensão futura, descrita no README; não implementada.
-- **Maven Wrapper** (`mvnw`/`mvnw.cmd`): não gerado nesta sessão (precisa de acesso ao Maven Central); gerar com `mvn -N wrapper:wrapper` antes da primeira execução (ver README).
-- **Compilação e testes do backend**: ainda não executados neste ambiente (ver tabela acima); é o primeiro passo a fazer ao rodar o projeto em um ambiente com Maven e Docker disponíveis.
+- **Compilação e testes do backend**: ainda não executados neste ambiente (ver tabela acima); é o primeiro passo a fazer ao rodar o projeto em um ambiente com acesso ao Maven Central e Docker disponíveis.

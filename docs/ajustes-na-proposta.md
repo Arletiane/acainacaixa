@@ -59,7 +59,7 @@ Esta é uma divergência deliberada em relação aos dois documentos de referên
 | # | Assunto | Decisão | Seção | Frase pronta |
 |---|---|---|---|---|
 | T1 | Versões | Java 21, Spring Boot 3.5.7, springdoc 2.8.13, Flyway com `flyway-mysql`, MySQL 8.4, React 18.3.1, Vite 6.3.5, TypeScript 5.8.3, Vitest 3.1.4, react-router-dom 6.30.1, Testcontainers 1.20.4. | 2 (Tecnologias) | "As versões utilizadas estão registradas no README." |
-| T2 | Maven Wrapper | Os scripts `mvnw` e `mvnw.cmd` **não foram gerados** nesta sessão (o Maven Central estava bloqueado). Gere-os uma vez com `mvn -N wrapper:wrapper` (ver README). | 2 (Tecnologias) | "O Maven Wrapper é gerado com `mvn -N wrapper:wrapper` na primeira execução." |
+| T2 | Maven Wrapper | `backend/mvnw`, `backend/mvnw.cmd` e `backend/.mvn/wrapper/maven-wrapper.properties` estão no repositório (Maven 3.9.9, maven-wrapper 3.3.2), obtidos diretamente do repositório oficial `apache/maven-wrapper` (o Maven Central estava bloqueado na sessão, mas o GitHub não). Nenhuma instalação prévia do Maven é necessária. | 2 (Tecnologias) | "O projeto inclui o Maven Wrapper; não é necessário instalar o Maven." |
 | T3 | Execução sem instalar o MySQL | Classe `AcaiNoCaixaLocal` (em `src/test/java`) sobe um MySQL 8.4 real via Testcontainers e executa a aplicação com `mvnw spring-boot:test-run`. Requer Docker em execução. | 2 (Execução) | "A aplicação pode ser executada com um MySQL em contêiner (Testcontainers) para avaliação local, sem instalar o banco." |
 | T4 | Imagem do backend no Docker | Build com a imagem Maven oficial, sem depender do wrapper dentro do contexto. | 2 (Execução) | "A imagem do backend é construída com Maven e Java 21 em build multi-estágio." |
 
