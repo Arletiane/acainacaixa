@@ -17,7 +17,7 @@ Documentação completa em [`docs/`](docs/): [API](docs/api.md) · [Modelo lógi
 |---|---|
 | Java | 21 |
 | Spring Boot | 3.5.7 |
-| Maven | gerenciado pelo Maven Wrapper (gere-o conforme a nota abaixo) |
+| Maven | 3.9.9, via Maven Wrapper (`./mvnw`/`mvnw.cmd`, incluído no repositório) |
 | springdoc-openapi | 2.8.13 |
 | Flyway | gerenciado pelo Spring Boot, com `flyway-mysql` |
 | MySQL | 8.4 |
@@ -29,12 +29,7 @@ Documentação completa em [`docs/`](docs/): [API](docs/api.md) · [Modelo lógi
 | Vitest | 3.1.4 |
 | react-router-dom | 6.30.1 |
 
-> **Nota sobre o Maven Wrapper:** `mvnw` e `mvnw.cmd` não foram gerados nesta sessão porque o acesso ao Maven Central estava bloqueado no ambiente onde o projeto foi escrito (ver limitações no [relatório final](docs/relatorio-final.md)). Gere-os uma única vez, com acesso normal à internet:
-> ```bash
-> cd backend
-> mvn -N wrapper:wrapper
-> ```
-> Depois disso, use `./mvnw` (Linux/Mac) ou `mvnw.cmd` (Windows) normalmente, como nos comandos abaixo.
+> **Maven Wrapper:** `backend/mvnw`, `backend/mvnw.cmd` e `backend/.mvn/wrapper/maven-wrapper.properties` já estão no repositório (Maven 3.9.9, maven-wrapper 3.3.2), então não é preciso instalar o Maven nem gerar o wrapper — use `./mvnw` (Linux/Mac) ou `mvnw.cmd` (Windows) diretamente, como nos comandos abaixo. No primeiro uso, o script baixa sozinho a distribuição do Maven e o `maven-wrapper.jar` (requer acesso à internet nessa primeira vez; as execuções seguintes usam o cache local).
 
 ## Banco de dados
 
