@@ -2,6 +2,7 @@
 backend/target/
 backend/.mvn/wrapper/maven-wrapper.jar
 *.class
+resultado-testes.log
 
 # Node / Vite
 frontend/node_modules/
