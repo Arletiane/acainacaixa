@@ -11,7 +11,7 @@ Antes de começar: a API deve estar rodando com o banco migrado (ver README).
 | 3 | Item 1: `POST /api/pedidos/{id}/itens` com `{"combinacaoId": 2, "quantidade": 2, "adicionalIds": [1, 7]}` (Açaí 500 ml + Banana + Granola) 🖥️ Açaí, 500 ml, quantidade 2, Banana e Granola | Valor unitário **R$ 19,50**; subtotal **R$ 39,00** | 2, exemplo obrigatório |
 | 4 | Item 2: Cupuaçu 300 ml + Leite condensado, quantidade 1 🖥️ | Linha separada; valor unitário R$ 15,50 | 2 |
 | 5 | `GET /api/pedidos/{id}` | Total **R$ 54,50**, calculado pelo backend | 2 |
-| 6 | Tentar pagar um pedido vazio: `POST /api/pedidos` (novo) e depois `POST /api/pedidos/{id}/pagamento` | `422` com mensagem de pedido vazio. 🖥️ o botão "Confirmar pagamento" fica desabilitado | 4 |
+| 6 | Tentar pagar um pedido vazio: `POST /api/pedidos` (novo) e depois `POST /api/pedidos/{id}/pagamento` | `422` com mensagem de pedido vazio. 🖥️ o botão "Finalizar pedido" fica desabilitado | 4 |
 | 7 | `POST /api/pedidos/{id}/pagamento` com `{"formaPagamento": "PIX"}` 🖥️ confirmar | `200`, status `PAGO`. Pagar de novo → `409`. Incluir item → `409` | 4, 5 |
 | 8 | Fazer uma venda em dinheiro (pedido com Açaí 700 ml) e outra em cartão (Cupuaçu 500 ml). Deixar uma aberta 🖥️ | Duas vendas pagas e um pedido aberto | 6 |
 | 9 | `GET /api/caixa/fechamento?data=AAAA-MM-DD` (hoje) 🖥️ aba Fechamento | Total = soma das três formas; o pedido aberto não conta; cada pedido conta uma vez; forma sem venda aparece com zero | 6, 7 |
