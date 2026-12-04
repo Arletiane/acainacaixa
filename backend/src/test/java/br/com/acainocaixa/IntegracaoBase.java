@@ -12,8 +12,6 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.testcontainers.containers.MySQLContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -27,17 +25,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Base dos testes de integração: MySQL 8 real em contêiner (Testcontainers), Flyway e Hibernate
  * reais, sem banco em memória. Requer Docker em execução na máquina que roda os testes.
  * Antes de cada teste, limpa vendas e restaura o catálogo de demonstração.
+ *
+ * <p>Um único MySQL atende todas as classes de teste. O Spring reaproveita a mesma aplicação entre
+ * as classes (cache de contexto); com {@code @Testcontainers}/{@code @Container}, cada classe ligava
+ * um MySQL novo em outra porta e desligava o anterior, e a aplicação reaproveitada continuava
+ * apontando para o banco já desligado ("Connection refused"). O contêiner é removido pelo
+ * Testcontainers (Ryuk) quando a JVM dos testes termina.
  */
-@Testcontainers
 @SpringBootTest
 @AutoConfigureMockMvc
 public abstract class IntegracaoBase {
 
-    @Container
     static final MySQLContainer<?> MYSQL = new MySQLContainer<>(DockerImageName.parse("mysql:8.4"))
             .withDatabaseName("acai_no_caixa")
             .withUsername("acai")
             .withPassword("acai");
+
+    static {
+        MYSQL.start();
+    }
 
     @DynamicPropertySource
     static void configurarBanco(DynamicPropertyRegistry registry) {
