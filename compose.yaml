@@ -1,0 +1,47 @@
+# Execução local integrada: banco, backend e frontend.
+#   docker compose up --build
+# Endereços: frontend http://localhost:5173 | API http://localhost:8080 | Swagger http://localhost:8080/swagger-ui.html
+name: acai-no-caixa
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-acai_no_caixa}
+      MYSQL_USER: ${MYSQL_USER:-acai}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-acai}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-acai}
+    ports:
+      - "${MYSQL_PORTA:-3306}:3306"
+    volumes:
+      - acai_mysqldata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-acai}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-acai_no_caixa}?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&serverTimezone=UTC
+      DB_USER: ${MYSQL_USER:-acai}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-acai}
+      APP_CORS_ORIGENS_PERMITIDAS: http://localhost:5173
+    ports:
+      - "${API_PORTA:-8080}:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORTA:-5173}:80"
+    depends_on:
+      - backend
+
+volumes:
+  acai_mysqldata:

@@ -1,0 +1,54 @@
+erDiagram
+    BASE ||--o{ BASE_TAMANHO : "1:N"
+    TAMANHO ||--o{ BASE_TAMANHO : "1:N"
+    BASE_TAMANHO ||--o{ ITEM_PEDIDO : "1:N"
+    PEDIDO ||--o{ ITEM_PEDIDO : "1:N (cascade)"
+    ITEM_PEDIDO ||--o{ ITEM_ADICIONAL : "1:N (cascade)"
+    ADICIONAL ||--o{ ITEM_ADICIONAL : "1:N"
+
+    BASE {
+        bigint id PK
+        varchar nome UK "NOT NULL, único"
+        boolean ativo "NOT NULL, default true"
+    }
+    TAMANHO {
+        bigint id PK
+        integer volume_ml UK "NOT NULL, > 0"
+        boolean ativo
+    }
+    BASE_TAMANHO {
+        bigint id PK
+        bigint base_id FK
+        bigint tamanho_id FK
+        numeric_10_2 preco "CHECK >= 0"
+        boolean ativo
+    }
+    ADICIONAL {
+        bigint id PK
+        varchar nome UK "NOT NULL, único"
+        varchar categoria "FRUTA | CALDA | ACOMPANHAMENTO"
+        numeric_10_2 preco "CHECK >= 0"
+        boolean ativo
+    }
+    PEDIDO {
+        bigint id PK
+        varchar status "ABERTO | PAGO"
+        datetime6 aberto_em
+        datetime6 pago_em "obrigatório se PAGO"
+        varchar forma_pagamento "DINHEIRO | PIX | CARTAO"
+        numeric_10_2 valor_total "CHECK >= 0"
+        bigint versao "@Version"
+    }
+    ITEM_PEDIDO {
+        bigint id PK
+        bigint pedido_id FK
+        bigint base_tamanho_id FK
+        integer quantidade "CHECK >= 1"
+        numeric_10_2 preco_base_aplicado
+        numeric_10_2 valor_unitario_aplicado
+    }
+    ITEM_ADICIONAL {
+        bigint item_id PK, FK
+        bigint adicional_id PK, FK
+        numeric_10_2 preco_aplicado
+    }
