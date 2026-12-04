@@ -89,6 +89,8 @@ Acesse http://localhost:5173. O Vite encaminha `/api` para `http://localhost:808
 
 ## Executar os testes
 
+No Windows, o atalho `executar-projeto.bat` (na raiz) faz tudo em sequência: encontra o JDK 21, confere se o Docker está rodando, roda os testes do backend (saída também em `resultado-testes.log`) e, se passarem, sobe o sistema com o Docker Compose.
+
 ### Backend
 
 Requer Docker em execução (Testcontainers sobe um MySQL 8 real para os testes).
