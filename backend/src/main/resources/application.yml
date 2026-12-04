@@ -15,8 +15,9 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
         jdbc:
           time_zone: UTC
-        # Instant gravado como DATETIME(6) (sempre em UTC, por causa de jdbc.time_zone).
-        # Sem isto, o Hibernate 6 espera TIMESTAMP(6) no MySQL e a validação do esquema falha.
+        # Instant gravado como DATETIME(6), sempre em UTC (por causa de jdbc.time_zone).
+        # Precaução: o Hibernate 6.6 já espera datetime(6) para Instant no MySQL mesmo sem
+        # esta linha (conferido gerando o esquema); falta confirmar nos testes de integração.
         type:
           preferred_instant_jdbc_type: TIMESTAMP
   flyway:
