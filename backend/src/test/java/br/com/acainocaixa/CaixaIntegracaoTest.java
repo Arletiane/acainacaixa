@@ -1,5 +1,6 @@
 package br.com.acainocaixa;
 
+import static org.hamcrest.Matchers.contains;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -49,9 +50,11 @@ class CaixaIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.quantidadePedidosPagos").value(3))
                 // PIX 54,50 (multi) + DINHEIRO 16,00 + CARTAO 16,00 = 86,50; o pedido aberto não entra
                 .andExpect(jsonPath("$.totalArrecadado").value(86.50))
-                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='PIX')].valor").value(List.of(54.50)))
-                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='PIX')].quantidadePedidos").value(List.of(1)))
-                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='DINHEIRO')].quantidadePedidos").value(List.of(1)));
+                // O filtro [?(...)] devolve uma lista; compara com Hamcrest, porque value(List.of(...))
+                // tenta converter a lista do JsonPath para o tipo de List.of e recebe null.
+                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='PIX')].valor", contains(54.5)))
+                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='PIX')].quantidadePedidos", contains(1)))
+                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='DINHEIRO')].quantidadePedidos", contains(1)));
     }
 
     @Test
@@ -61,7 +64,7 @@ class CaixaIntegracaoTest extends IntegracaoBase {
                 .andExpect(jsonPath("$.totalArrecadado").value(0.0))
                 .andExpect(jsonPath("$.quantidadePedidosPagos").value(0))
                 .andExpect(jsonPath("$.porFormaPagamento.length()").value(3))
-                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='CARTAO')].valor").value(List.of(0.0)));
+                .andExpect(jsonPath("$.porFormaPagamento[?(@.formaPagamento=='CARTAO')].valor", contains(0.0)));
     }
 
     @Test
