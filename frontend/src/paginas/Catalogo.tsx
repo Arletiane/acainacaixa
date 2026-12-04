@@ -295,22 +295,24 @@ function SecaoBases() {
         {itens === null && !erro && <Carregando texto="Carregando bases..." />}
         {itens && itens.length === 0 && <p className="conteudo__vazio">Nenhuma base cadastrada.</p>}
         {itens && itens.length > 0 && (
-          <table className="tabela">
-            <thead>
-              <tr><th>Nome</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
-            </thead>
-            <tbody>
-              {itens.map((b) => (
-                <tr key={b.id}>
-                  <td>{b.nome}</td>
-                  <td><SituacaoBadge ativo={b.ativo} /></td>
-                  <td>
-                    <BotoesLinha ativo={b.ativo} onEditar={() => editar(b)} onAlternar={() => alternar(b)} onExcluir={() => ex.abrir({ id: b.id, nome: b.nome })} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tabela-rolavel">
+            <table className="tabela">
+              <thead>
+                <tr><th>Nome</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
+              </thead>
+              <tbody>
+                {itens.map((b) => (
+                  <tr key={b.id}>
+                    <td>{b.nome}</td>
+                    <td><SituacaoBadge ativo={b.ativo} /></td>
+                    <td>
+                      <BotoesLinha ativo={b.ativo} onEditar={() => editar(b)} onAlternar={() => alternar(b)} onExcluir={() => ex.abrir({ id: b.id, nome: b.nome })} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -424,22 +426,24 @@ function SecaoTamanhos() {
         {itens === null && !erro && <Carregando texto="Carregando tamanhos..." />}
         {itens && itens.length === 0 && <p className="conteudo__vazio">Nenhum tamanho cadastrado.</p>}
         {itens && itens.length > 0 && (
-          <table className="tabela">
-            <thead>
-              <tr><th>Volume</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
-            </thead>
-            <tbody>
-              {itens.map((t) => (
-                <tr key={t.id}>
-                  <td>{t.volumeMl} ml</td>
-                  <td><SituacaoBadge ativo={t.ativo} /></td>
-                  <td>
-                    <BotoesLinha ativo={t.ativo} onEditar={() => editar(t)} onAlternar={() => alternar(t)} onExcluir={() => ex.abrir({ id: t.id, nome: `${t.volumeMl} ml` })} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tabela-rolavel">
+            <table className="tabela">
+              <thead>
+                <tr><th>Volume</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
+              </thead>
+              <tbody>
+                {itens.map((t) => (
+                  <tr key={t.id}>
+                    <td>{t.volumeMl} ml</td>
+                    <td><SituacaoBadge ativo={t.ativo} /></td>
+                    <td>
+                      <BotoesLinha ativo={t.ativo} onEditar={() => editar(t)} onAlternar={() => alternar(t)} onExcluir={() => ex.abrir({ id: t.id, nome: `${t.volumeMl} ml` })} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -562,25 +566,27 @@ function SecaoPrecos() {
         {itens === null && !erro && <Carregando texto="Carregando preços..." />}
         {itens && itens.length === 0 && <p className="conteudo__vazio">Nenhuma combinação cadastrada.</p>}
         {itens && itens.length > 0 && (
-          <table className="tabela">
-            <thead>
-              <tr><th>Base</th><th>Tamanho</th><th>Preço</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
-            </thead>
-            <tbody>
-              {itens.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.nomeBase}</td>
-                  <td>{c.volumeMl} ml</td>
-                  <td>{formatarMoeda(c.preco)}</td>
-                  <td><SituacaoBadge ativo={c.ativo} /></td>
-                  <td>
-                    <BotoesLinha ativo={c.ativo} onEditar={() => editar(c)} onAlternar={() => alternar(c)}
-                      onExcluir={() => ex.abrir({ id: c.id, nome: `${c.nomeBase} ${c.volumeMl} ml` })} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tabela-rolavel">
+            <table className="tabela">
+              <thead>
+                <tr><th>Base</th><th>Tamanho</th><th>Preço</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
+              </thead>
+              <tbody>
+                {itens.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.nomeBase}</td>
+                    <td>{c.volumeMl} ml</td>
+                    <td>{formatarMoeda(c.preco)}</td>
+                    <td><SituacaoBadge ativo={c.ativo} /></td>
+                    <td>
+                      <BotoesLinha ativo={c.ativo} onEditar={() => editar(c)} onAlternar={() => alternar(c)}
+                        onExcluir={() => ex.abrir({ id: c.id, nome: `${c.nomeBase} ${c.volumeMl} ml` })} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 
@@ -719,24 +725,26 @@ function SecaoAdicionais() {
         {itens === null && !erro && <Carregando texto="Carregando adicionais..." />}
         {itens && itens.length === 0 && <p className="conteudo__vazio">Nenhum adicional cadastrado.</p>}
         {itens && itens.length > 0 && (
-          <table className="tabela">
-            <thead>
-              <tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
-            </thead>
-            <tbody>
-              {itens.map((a) => (
-                <tr key={a.id}>
-                  <td>{a.nome}</td>
-                  <td>{NOME_CATEGORIA[a.categoria]}</td>
-                  <td>{formatarMoeda(a.preco)}</td>
-                  <td><SituacaoBadge ativo={a.ativo} /></td>
-                  <td>
-                    <BotoesLinha ativo={a.ativo} onEditar={() => editar(a)} onAlternar={() => alternar(a)} onExcluir={() => ex.abrir({ id: a.id, nome: a.nome })} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="tabela-rolavel">
+            <table className="tabela">
+              <thead>
+                <tr><th>Nome</th><th>Categoria</th><th>Preço</th><th>Situação</th><th><span className="sr-only">Ações</span></th></tr>
+              </thead>
+              <tbody>
+                {itens.map((a) => (
+                  <tr key={a.id}>
+                    <td>{a.nome}</td>
+                    <td>{NOME_CATEGORIA[a.categoria]}</td>
+                    <td>{formatarMoeda(a.preco)}</td>
+                    <td><SituacaoBadge ativo={a.ativo} /></td>
+                    <td>
+                      <BotoesLinha ativo={a.ativo} onEditar={() => editar(a)} onAlternar={() => alternar(a)} onExcluir={() => ex.abrir({ id: a.id, nome: a.nome })} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
 

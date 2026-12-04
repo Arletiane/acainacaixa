@@ -216,11 +216,12 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   letter-spacing: 0.06em;
 }
 .tabela tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
-.tabela-rolavel { overflow-x: auto; }
+/* position: relative prende aqui dentro os rótulos .sr-only (absolutos) do cabeçalho, que senão alargariam a página. */
+.tabela-rolavel { overflow-x: auto; position: relative; }
 .badge { display: inline-block; padding: 0.15rem 0.65rem; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
 .badge--ativo { background: var(--verde-fundo); color: var(--verde-texto); }
 .badge--inativo { background: var(--superficie-3); color: var(--texto-suave); }
-.acoes-linha { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.acoes-linha { display: flex; gap: 0.35rem; flex-wrap: nowrap; }
 .lista-simples { list-style: none; padding: 0; margin: 0; }
 .lista-simples > li {
   display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap;
@@ -249,7 +250,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .aba--ativa, .chip--ativo { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
 
 /* ---------- Catálogo ---------- */
-.grade-catalogo { display: grid; gap: 1.25rem; grid-template-columns: 1fr; }
+.grade-catalogo { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+/* Deixa a coluna da tabela encolher: o que não couber rola dentro de .tabela-rolavel, sem alargar a página. */
+.grade-catalogo > * { min-width: 0; }
 .formulario {
   background: var(--superficie);
   padding: 1.1rem 1.25rem;
@@ -258,7 +261,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   height: fit-content;
 }
 .formulario h2 { border-left: 4px solid var(--vermelho); padding-left: 0.6rem; }
-@media (min-width: 900px) { .grade-catalogo { grid-template-columns: 1.4fr 1fr; align-items: start; } }
+@media (min-width: 900px) { .grade-catalogo { grid-template-columns: minmax(0, 1fr) 320px; align-items: start; } }
 
 /* ---------- Balcão ---------- */
 .balcao { display: grid; gap: 1.5rem; grid-template-columns: minmax(0, 1fr) 410px; align-items: start; }
@@ -696,4 +699,5 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   .destaque__titulo { font-size: 2.1rem; }
   .aba, .chip { padding: 0.4rem 0.95rem; min-height: 42px; }
   .pagamento__opcoes { grid-template-columns: 1fr; }
+  .tabela th, .tabela td { padding: 0.55rem 0.6rem; }
 }
