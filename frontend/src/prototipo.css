@@ -460,69 +460,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.p
   align-items:start
 }
 .destaque {
-  position:relative;
-  min-height:250px;
   border-radius:var(--raio);
   overflow:hidden;
-  background:radial-gradient(circle at 20% 30%,rgba(227,20,27,.18),transparent 45%),linear-gradient(110deg,#120708,#1b0b0d 55%,#12080a);
-  border:1px solid var(--borda);
-  display:flex;
-  align-items:center
-}
-.destaque:before,.destaque:after {
-  content:"";
-  position:absolute;
-  background:var(--vermelho);
-  transform:skew(-28deg) rotate(-10deg);
-  z-index:1
-}
-.destaque:before {
-  left:-30px;
-  bottom:26px;
-  width:190px;
-  height:22px
-}
-.destaque:after {
-  left:34%;
-  top:-14px;
-  width:110px;
-  height:14px;
-  opacity:.85
-}
-.destaque__texto {
-  position:relative;
-  z-index:2;
-  padding:1.75rem 2.25rem;
-  transform:rotate(-3deg);
-  max-width:55%
-}
-.destaque__titulo {
-  margin:0;
-  font-size:clamp(2.2rem,4.2vw,3.6rem);
-  font-weight:900;
-  font-style:italic;
-  line-height:.95;
-  letter-spacing:-.02em
-}
-.destaque__titulo span {
-  display:block;
-  color:var(--vermelho-claro)
-}
-.destaque__subtitulo {
-  margin:.8rem 0 0;
-  font-style:italic;
-  font-weight:600;
-  color:#e7e7ea
+  border:1px solid var(--borda)
 }
 .destaque__foto {
-  position:absolute;
-  right:0;
-  top:0;
-  height:100%;
-  width:58%;
-  object-fit:cover;
-  -webkit-mask-image:linear-gradient(to right,transparent 0%,#000 28%);
-  mask-image:linear-gradient(to right,transparent 0%,#000 28%)
+  display:block;
+  width:100%;
+  height:auto
 }
 .filtros {
   display:flex;
@@ -1155,14 +1100,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.p
   .status {
     margin-left:0
   }
-  .destaque__texto {
-    max-width:70%;
-    padding:1.5rem
-  }
-  .destaque__foto {
-    width:55%;
-    opacity:.6
-  }
 }
 @media(max-width:480px) {
   .conteudo {
@@ -1194,16 +1131,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.p
   }
   .status {
     font-size:.85rem
-  }
-  .destaque {
-    min-height:190px
-  }
-  .destaque__texto {
-    max-width:100%;
-    padding:1.25rem
-  }
-  .destaque__titulo {
-    font-size:2.1rem
   }
   .aba,.chip {
     padding:.4rem .95rem;

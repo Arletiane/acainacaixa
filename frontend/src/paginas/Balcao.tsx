@@ -361,11 +361,7 @@ export function Balcao() {
       <div className="balcao">
         <div className="vitrine">
           <div className="destaque">
-            <div className="destaque__texto">
-              <p className="destaque__titulo">Monte do<span>seu jeito!</span></p>
-              <p className="destaque__subtitulo">Escolha a base, o tamanho e os adicionais.</p>
-            </div>
-            <img className="destaque__foto" src="/imagens/hero.webp" alt="" />
+            <img className="destaque__foto" src="/imagens/hero.webp" alt="Monte do seu jeito! Escolha a base, o tamanho e os adicionais." />
           </div>
 
           {erroItem && <Alerta tipo="erro">{erroItem}</Alerta>}

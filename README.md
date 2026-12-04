@@ -2,7 +2,7 @@
 
 Sistema web de gestão e caixa para uma açaiteria com vendas presenciais (Tema A). O atendente cadastra o catálogo, monta pedidos personalizados no balcão, registra o pagamento e consulta o faturamento por período.
 
-Documentação completa em [`docs/`](docs/): [API](docs/api.md) · [Modelo lógico](docs/modelo-logico.md) · [DER](docs/der.svg) · [Ajustes e decisões](docs/ajustes-na-proposta.md) · [Roteiro de demonstração](docs/roteiro-demonstracao.md) · [Requisitos × funcionalidades](docs/requisitos-funcionalidades.md) · [Relatório final](docs/relatorio-final.md)
+Documentação completa em [`docs/`](docs/): [Guia completo do projeto](docs/guia-completo-do-projeto.md) · [API](docs/api.md) · [Modelo lógico](docs/modelo-logico.md) · [DER](docs/der.svg) · [Ajustes e decisões](docs/ajustes-na-proposta.md) · [Roteiro de demonstração](docs/roteiro-demonstracao.md) · [Requisitos × funcionalidades](docs/requisitos-funcionalidades.md) · [Relatório final](docs/relatorio-final.md)
 
 ## Pré-requisitos
 

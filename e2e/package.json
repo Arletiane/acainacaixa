@@ -1,0 +1,7 @@
+{
+  "name": "acai-no-caixa-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test --test-reporter=spec fluxo.test.mjs" },
+  "devDependencies": { "puppeteer-core": "^25.0.0" }
+}

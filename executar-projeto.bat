@@ -73,7 +73,7 @@ goto fim
 
 rem ====================================================================
 :erro_pasta
-echo Erro: coloque este arquivo na raiz do projeto "ACAI NA CAIXA"
+echo Erro: coloque este arquivo na raiz do projeto "acainacaixa"
 echo (a mesma pasta que contem "backend", "frontend" e "compose.yaml").
 goto falhou
 

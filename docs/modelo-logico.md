@@ -9,21 +9,21 @@ Legenda: **PK** chave primária · **FK** chave estrangeira · **UQ** único · 
 ### `base`
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | nome | VARCHAR(50) | NN, UQ | Nome da base (Açaí, Cupuaçu) |
 | ativo | BOOLEAN | NN, default TRUE | Disponível para novos itens |
 
 ### `tamanho`
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | volume_ml | INTEGER | NN, UQ, CHECK (> 0) | Volume em mililitros |
 | ativo | BOOLEAN | NN, default TRUE | Disponível para novos itens |
 
 ### `base_tamanho` (combinação e preço)
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | base_id | BIGINT | NN, FK → base(id), UQ (com tamanho_id) | Base |
 | tamanho_id | BIGINT | NN, FK → tamanho(id), UQ (com base_id) | Tamanho |
 | preco | NUMERIC(10,2) | NN, CHECK (>= 0) | Preço da combinação |
@@ -34,7 +34,7 @@ Legenda: **PK** chave primária · **FK** chave estrangeira · **UQ** único · 
 ### `adicional`
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | nome | VARCHAR(60) | NN, UQ | Nome do adicional |
 | categoria | VARCHAR(20) | NN, CHECK IN ('FRUTA','CALDA','ACOMPANHAMENTO') | Categoria |
 | preco | NUMERIC(10,2) | NN, CHECK (>= 0) | Preço vigente no catálogo |
@@ -45,7 +45,7 @@ Legenda: **PK** chave primária · **FK** chave estrangeira · **UQ** único · 
 ### `pedido`
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | status | VARCHAR(10) | NN, CHECK IN ('ABERTO','PAGO') | Ciclo do pedido |
 | aberto_em | DATETIME(6) | NN | Abertura do pedido, em UTC |
 | pago_em | DATETIME(6) | nulo se ABERTO | Data e hora do pagamento, em UTC |
@@ -60,7 +60,7 @@ CHECK `ck_pedido_estado`: `ABERTO` exige `pago_em` e `forma_pagamento` nulos; `P
 ### `item_pedido`
 | Campo | Tipo | Restrições | Descrição |
 |---|---|---|---|
-| id | BIGSERIAL | PK | Identificador |
+| id | BIGINT AUTO_INCREMENT | PK | Identificador |
 | pedido_id | BIGINT | NN, FK → pedido(id) ON DELETE CASCADE | Pedido dono do item |
 | base_tamanho_id | BIGINT | NN, FK → base_tamanho(id) | Combinação escolhida |
 | quantidade | INTEGER | NN, CHECK (>= 1) | Unidades com a mesma personalização |

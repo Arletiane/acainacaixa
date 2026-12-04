@@ -142,6 +142,31 @@ Registro de tudo o que foi feito para preparar este computador para compilar, te
 - **Fechamento:** R$ 179,00 em 5 pedidos pagos: dinheiro R$ 53,00 (2), PIX R$ 109,00 (2) e cartão R$ 17,00 (1). O pedido aberto não entrou.
 - **Catálogo:** a tela carrega, sem erros no console. Cadastro, desativação e exclusão pela tela ainda não foram testados.
 
+### 16. Documento Word consolidado — ✅
+
+- **Como:** o texto dos arquivos de `docs/` foi consolidado e gerado com a biblioteca Node `docx`, os diagramas com `mermaid-cli`, e o Microsoft Word atualizou o sumário e exportou o PDF. As bibliotecas foram instaladas numa pasta temporária, fora do projeto.
+- **Resultado:** `entrega\Acai-no-Caixa-Documentacao-Completa.docx` e o PDF correspondente.
+
+### 17. Catálogo pela tela — ✅
+
+- **Como:** navegador embutido do Claude, aba **Adicionais**, com um adicional de teste.
+- **Resultado:** cadastrar, editar o preço, desativar e excluir funcionaram. O adicional de teste foi removido. As abas Bases, Tamanhos e Preços não foram exercitadas dessa forma.
+
+### 18. Teste automatizado de ponta a ponta — ✅ 8 de 8
+
+- **Pasta:** `e2e` (Node.js e `puppeteer-core`, usando o Edge ou o Chrome já instalado)
+- **Comandos:** com o sistema no ar (`docker compose up -d`), `npm install` e `npm test` na pasta `e2e`
+- **Cobre:** venda de dois itens no Balcão (R$ 54,50) em PIX, fechamento do dia, cadastro, desativação e exclusão de um adicional, e quatro chamadas pelo Swagger (cardápio 200, pedido 200, pagamento repetido 409, fechamento 200).
+- **Prints:** pasta `e2e\prints` (não versionada, refeita a cada execução).
+- **Problemas na primeira execução:** três chamadas do Swagger falharam porque a página mostra um grupo por vez (Catálogo, Pedidos, Caixa); o teste passou a abrir o grupo certo.
+- **Atenção:** cada execução grava uma venda paga de R$ 54,50 no banco local, inclusive a execução que falhou.
+
+### 19. Banner do Balcão com texto duplicado — ✅ corrigido
+
+- **Sintoma:** os prints do teste mostraram "Monte do seu jeito!" duas vezes: o texto da tela ficava por cima da nova imagem do banner, que já traz o texto.
+- **Correção:** removido o texto sobreposto em `Balcao.tsx` (virou o texto alternativo da imagem) e simplificado o estilo em `prototipo.css`, para a imagem aparecer inteira.
+- **Comandos:** `npm run build`, `docker compose up -d --build --no-deps frontend` e `npm test` na pasta `e2e` (8 de 8).
+
 ## Problemas encontrados e soluções
 
 | Problema | Causa | Solução |
