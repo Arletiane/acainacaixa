@@ -5,7 +5,7 @@
 - **Backend** (Java 21, Spring Boot 3.5.7): catálogo (bases, tamanhos, combinações de preço, adicionais) com CRUD completo, ativação/desativação e exclusão física protegida por vínculo com vendas; pedidos com itens personalizáveis, cálculo de preços sempre no servidor, preços congelados na gravação; pagamento com proteção contra confirmação repetida e concorrente (bloqueio pessimista + `@Version`); fechamento de caixa por período, com agregação no banco e fuso configurável; tratamento de erros centralizado e padronizado; Swagger/OpenAPI com exemplos.
 - **Banco de dados**: MySQL 8, com migrações Flyway (esquema + dados de demonstração), chaves estrangeiras, índices, restrições `CHECK` e `UNIQUE`.
 - **Frontend** (React + TypeScript + Vite): três telas (Catálogo, Balcão, Fechamento), em português, com valores em reais e datas no formato brasileiro, integradas à API real, com validação e tratamento de erro.
-- **Testes**: 1 teste unitário (cálculo de preços) e 4 classes de teste de integração no backend, cobrindo os 10 cenários da proposta; 2 suítes de teste no frontend (Vitest), cobrindo formatação e descrição de itens.
+- **Testes**: no backend, 32 testes — 3 unitários (`CalculadoraPrecoTest`, cálculo de preços) e 29 de integração em 3 classes (`CaixaIntegracaoTest` 4, `CatalogoIntegracaoTest` 9, `PedidoIntegracaoTest` 16, sobre a classe-base `IntegracaoBase`), cobrindo os 10 cenários da proposta; no frontend, 7 testes (Vitest) em 2 arquivos, cobrindo formatação e descrição de itens.
 - **Documentação**: DER (Mermaid, SVG, PNG), modelo lógico e dicionário de dados, documentação da API com exemplos, decisões de implementação, roteiro de demonstração, rastreabilidade de requisitos, Docker Compose e `.env.example`.
 
 ## Como iniciar a aplicação
@@ -19,21 +19,51 @@ docker compose up --build
 
 Frontend em http://localhost:5173, API em http://localhost:8080, Swagger em http://localhost:8080/swagger-ui.html.
 
-## O que foi efetivamente verificado nesta sessão — e o que não foi
+## Situação da verificação (04/12/2026)
 
-Esta implementação foi escrita em um ambiente de execução **sem acesso ao Maven Central** (o proxy de rede da sessão recusou a conexão a todos os repositórios Maven testados: `repo.maven.apache.org`, `repo1.maven.org`, `jitpack.io`, entre outros) e **sem um daemon Docker disponível**. Isso limitou o que pôde ser executado e observado diretamente aqui. Para ser preciso sobre o que foi de fato comprovado:
+O código foi escrito num ambiente em nuvem sem Docker e sem acesso ao Maven Central, onde o backend nunca pôde ser compilado nem testado. Situação atual:
 
-| Verificação | Resultado | Como foi feita |
+| Verificação | Resultado | Onde |
 |---|---|---|
-| **Frontend — build de produção** | ✅ **Passou.** `tsc --noEmit && vite build` concluído sem erros, gerando `dist/` (≈203 KB de JS, ≈8 KB de CSS). | `npm run build`, executado nesta sessão |
-| **Frontend — testes (Vitest)** | ✅ **Passou.** 2 arquivos de teste, 7 testes, todos verdes. | `npm test`, executado nesta sessão |
-| **Backend — compilação (`mvnw` / `mvn package`)** | ❌ **Não executado.** O Maven Central estava bloqueado; não foi possível baixar as dependências do Spring Boot. | — |
-| **Backend — sintaxe do código Java** | ✅ Verificada. `javac` (sem resolver dependências) não apontou nenhum erro de sintaxe em nenhuma das 40 classes do backend (produção e testes); os únicos erros reportados foram de resolução de símbolos externos (Spring, Jakarta, JUnit etc.), esperado sem o classpath. | `javac -d <tmp> $(find src -name '*.java')`, com filtragem dos erros de dependência ausente |
-| **Backend — testes de integração** | ❌ **Não executados.** Dependem de Maven (para compilar) e de um MySQL real via Testcontainers, que por sua vez depende de um daemon Docker — nenhum dos dois estava disponível nesta sessão (`docker ps` falhou: *"failed to connect to the docker API"*). | — |
-| **Migrações Flyway** | ❌ Não executadas contra um banco real nesta sessão. Foram revisadas manualmente quanto à sintaxe MySQL (tipos, `CHECK`, `AUTO_INCREMENT`, FKs) e ao mapeamento com as entidades JPA. | Revisão manual |
-| **Docker Compose (banco + backend + frontend)** | ❌ Não executado (sem daemon Docker nesta sessão). Os arquivos (`compose.yaml`, `Dockerfile`s) foram revisados manualmente. | Revisão manual |
+| **Frontend** — `npm ci`, `npm test`, `npm run build` | ✅ 7 de 7 testes; build sem erros (refeito depois da atualização de dependências) | Ambiente em nuvem |
+| **Frontend** — `npm audit` | ⚠️ Restam 5 alertas (2 moderados, 1 alto, 2 críticos), em `react-router`/`react-router-dom` e no `vitest` e suas dependências (`@vitest/mocker`, `tinypool`). Só se resolvem com versão principal nova (react-router 7 e vitest 5); não aplicado. | Ambiente em nuvem |
+| **Backend** — compilação (`mvnw.cmd -DskipTests package`) | ✅ Sem erros (36 classes do sistema e 6 de teste), depois da correção do Maven Wrapper | Outro PC (relato da autora) |
+| **Backend** — teste unitário `CalculadoraPrecoTest` | ✅ 3 de 3 | Outro PC (relato da autora) |
+| **Backend** — 29 testes de integração | ❌ Nunca executados. Precisam de Docker em execução (Testcontainers). | — |
+| **Migrações Flyway** contra um MySQL real | ❌ Nunca executadas | — |
+| **Sistema completo** (Docker Compose) e **roteiro de demonstração** | ❌ Nunca executados | — |
 
-Em resumo: **o frontend foi de fato construído e testado com sucesso nesta sessão. O backend foi inteiramente escrito e revisado, com verificação de sintaxe, mas não foi compilado nem testado aqui** — isso exige rodar `./mvnw test` (ou `mvnw.cmd test`) com acesso à internet (para baixar as dependências na primeira vez) e Docker em execução (para o Testcontainers), em um ambiente que tenha ambos. Essa é a verificação que falta antes de considerar o backend definitivamente validado, e deve ser a primeira coisa a rodar ao abrir o projeto.
+**Ainda falta a verificação principal:** rodar `mvnw.cmd test` (ou `./mvnw test`) com o Docker em execução, subir o sistema e executar o [roteiro de demonstração](roteiro-demonstracao.md). As correções marcadas como "por revisão" na tabela abaixo foram feitas lendo o código e só se confirmam com essa execução.
+
+## Correções feitas na verificação
+
+Branch `fix/verificacao-backend`:
+
+| # | Correção | Motivo | Situação |
+|---|---|---|---|
+| 1 | Endereço da distribuição do Maven no `maven-wrapper.properties` | Apontava para um arquivo inexistente (404); o `mvnw` falhava antes de compilar, em qualquer máquina. | Confirmada: a compilação passou depois dela |
+| 2 | `.gitignore` com o `maven-wrapper.jar` e novo `.gitattributes` | O jar é baixado pelo próprio script e não deve ser versionado; quebras de linha erradas estragam o `mvnw` no Linux/Mac e os `.cmd` no Windows. | — |
+| 3 | `react-router-dom` 6.30.6, `vite` 6.4.6 e `vitest` 3.2.7 | Alertas do `npm audit` que tinham correção sem mudar a versão principal (de 7 para 5 alertas). | Testes e build do front passam |
+| 4 | `Instant` gravado como `DATETIME` (`hibernate.type.preferred_instant_jdbc_type: TIMESTAMP`) | O Hibernate 6 espera `TIMESTAMP(6)` no MySQL para campos `Instant`, mas as colunas são `DATETIME(6)`; com `ddl-auto: validate`, a aplicação provavelmente não subiria. Os horários continuam em UTC. | Por revisão; falta confirmar nos testes de integração |
+| 5 | Credencial padrão do banco `acai`/`acai` no `application.yml` | O padrão era `root`/`root`, diferente do banco criado pelos dois arquivos do Docker Compose; a Opção B do README terminava em "Access denied". | Por revisão |
+| 6 | `frontend/.dockerignore` (`node_modules`, `dist`) | O build da imagem do front copiava a `node_modules` local (do Windows) por cima da instalada na imagem Linux. | Por revisão |
+
+## Divergência: PostgreSQL na proposta, MySQL no projeto
+
+A proposta entregue (`Proposta_Projeto_Acai_no_Caixa.docx`, seção 6) especifica **PostgreSQL**, mas o projeto foi implementado com **MySQL 8**, por uma troca pedida durante a implementação (ver [`ajustes-na-proposta.md`](ajustes-na-proposta.md)). O enunciado aceita os dois bancos. Há duas saídas:
+
+1. **Atualizar a proposta para MySQL 8.** Só documento: trocar PostgreSQL por MySQL 8 na proposta (tecnologias e modelo). O código não muda.
+2. **Migrar o projeto para PostgreSQL.** Estimativa: **4 a 5 horas, cerca de 15 arquivos, risco baixo.** O código Java usa só JPA/JPQL, sem SQL nativo, então entidades, serviços e controladores não mudam:
+
+| Parte | O que muda | Esforço |
+|---|---|---|
+| Migrações Flyway (`V1`, `V2`) | `BIGINT AUTO_INCREMENT` → coluna de identidade do PostgreSQL; `DATETIME(6)` → `TIMESTAMPTZ`; remover `ENGINE=InnoDB`. O `V2` já é portável (`UNION ALL`). Como não há banco em produção, as duas são reescritas no lugar. | ~1 h |
+| Driver e Flyway (`pom.xml`) | `mysql-connector-j` → `postgresql`; `flyway-mysql` → `flyway-database-postgresql` | ~15 min |
+| Configuração (`application.yml`) | URL `jdbc:postgresql`; remover o dialeto do MySQL e o ajuste do `Instant` (o `TIMESTAMPTZ` já corresponde a `Instant`) | ~15 min |
+| Testcontainers (`IntegracaoBase`, `AcaiNoCaixaLocal`, `pom.xml`) | `MySQLContainer` → `PostgreSQLContainer` (`postgres:16`); a limpeza entre testes já usa SQL padrão | ~30 min |
+| Docker (`compose.yaml`, `backend/docker-compose.yml`, `.env.example`) | Imagem `postgres:16`, variáveis `POSTGRES_*`, healthcheck com `pg_isready`, volume | ~30 min |
+| Documentação (`README`, `modelo-logico.md`, DER, `ajustes-na-proposta.md`, este relatório) | Tipos e instruções; gerar de novo `der.svg` e `der.png` | ~1 h |
+| Verificação | Rodar de novo os 32 testes e o roteiro de demonstração | ~1 h |
 
 ## Decisões tomadas
 
@@ -44,6 +74,8 @@ Registradas, com a seção da proposta correspondente, em [`docs/ajustes-na-prop
 
 ## Pendências
 
+- **Testes de integração, migrações, sistema completo e roteiro**: ainda não executados; exigem Docker. É o próximo passo.
+- **Divergência PostgreSQL × MySQL**: escolher uma das duas saídas acima.
+- **Alertas do `npm audit`** que exigem versão principal nova (react-router 7 e vitest 5): não aplicados.
 - **Validação Cloudflare**: depende de esclarecimento do professor (ver seção 3 da proposta); não implementada, e isso não bloqueia o restante do escopo, pois o Tema A dispensa autenticação.
 - **Login Google e perfis (ADMIN/ATENDENTE)**: extensão futura, descrita no README; não implementada.
-- **Compilação e testes do backend**: ainda não executados neste ambiente (ver tabela acima); é o primeiro passo a fazer ao rodar o projeto em um ambiente com acesso ao Maven Central e Docker disponíveis.
