@@ -35,14 +35,11 @@ const IMAGENS_ADICIONAIS: Record<string, string> = {
   morango: '/imagens/morango.webp',
   granola: '/imagens/granola.webp',
   'leite condensado': '/imagens/leite-condensado.webp',
-};
-
-const EMOJIS_ADICIONAIS: Record<string, string> = {
-  kiwi: '🥝',
-  'calda de chocolate': '🍫',
-  mel: '🍯',
-  pacoca: '🥜',
-  'leite em po': '🥛',
+  kiwi: '/imagens/kiwi.webp',
+  'calda de chocolate': '/imagens/calda-de-chocolate.webp',
+  mel: '/imagens/mel.webp',
+  'leite em po': '/imagens/leite-em-po.webp',
+  pacoca: '/imagens/pacoca.webp',
 };
 
 function mensagemDe(e: unknown): string {
@@ -491,9 +488,7 @@ export function Balcao() {
                           {imagem ? (
                             <img className="produto__foto" src={imagem} alt="" />
                           ) : (
-                            <span className="produto__foto foto--icone" aria-hidden="true">
-                              {EMOJIS_ADICIONAIS[nomeNormalizado] ?? '🍓'}
-                            </span>
+                            <span className="produto__foto foto--icone" aria-hidden="true">🍓</span>
                           )}
                           <span className="produto__info">
                             <span className="produto__nome">{adicional.nome}</span>
