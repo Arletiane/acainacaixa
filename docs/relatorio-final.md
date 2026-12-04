@@ -47,6 +47,7 @@ Branch `fix/verificacao-backend`:
 | 4 | `Instant` gravado como `DATETIME` (`hibernate.type.preferred_instant_jdbc_type: TIMESTAMP`) | O Hibernate 6 espera `TIMESTAMP(6)` no MySQL para campos `Instant`, mas as colunas são `DATETIME(6)`; com `ddl-auto: validate`, a aplicação provavelmente não subiria. Os horários continuam em UTC. | Por revisão; falta confirmar nos testes de integração |
 | 5 | Credencial padrão do banco `acai`/`acai` no `application.yml` | O padrão era `root`/`root`, diferente do banco criado pelos dois arquivos do Docker Compose; a Opção B do README terminava em "Access denied". | Por revisão |
 | 6 | `frontend/.dockerignore` (`node_modules`, `dist`) | O build da imagem do front copiava a `node_modules` local (do Windows) por cima da instalada na imagem Linux. | Por revisão |
+| 7 | `backend/src/test/resources/docker-java.properties` com `api.version=1.44` | O Testcontainers 1.20.x usa por padrão a API 1.32 do Docker, recusada pelo Docker Engine 29 (Docker Desktop 4.52 ou mais novo); os testes de integração e o `spring-boot:test-run` falhariam com "Could not find a valid Docker environment". | Por revisão (solução relatada no fórum do Docker); falta confirmar |
 
 ## Divergência: PostgreSQL na proposta, MySQL no projeto
 
